@@ -2,7 +2,14 @@
 
 远程模拟上课传小纸条：用鼠标写 → 折好丢给同学 → 对方拆开看 → 存进抽屉 / 存成图片。
 
-## 公网联机（不在一个网也能玩）
+## 云端地址（推荐）
+
+**https://paper-note-gt6x.onrender.com** ——部署在 Render 免费方案（新加坡），电脑关机也能用。
+免费方案没人访问约 15 分钟会休眠，之后第一次打开要等 30 秒～1 分钟。
+
+改了代码之后：`git push`，再到 Render 控制台的 paper-note 服务点 **Manual Deploy → Deploy latest commit**。
+
+## 本机临时公网（备用）
 
 ```
 node public.js
