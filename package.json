@@ -1,0 +1,13 @@
+{
+  "name": "paper-note",
+  "version": "1.0.0",
+  "description": "传纸条：远程模拟上课传小纸条",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

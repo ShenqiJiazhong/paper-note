@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>传纸条</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="board">
+  <div class="board-left">
+    <div class="board-title">传纸条</div>
+    <div class="board-room">
+      <span class="conn" id="conn" title="连接状态"></span>
+      教室 <b id="roomCode">—</b>
+      <button class="chalk-btn" id="inviteBtn" type="button">复制邀请链接</button>
+    </div>
+  </div>
+  <div class="seats" id="seats" aria-label="同学们"></div>
+  <div class="board-right">
+    <button class="chalk-btn" id="drawerBtn" type="button">抽屉 <span class="badge" id="drawerCount">0</span></button>
+    <button class="chalk-btn icon" id="muteBtn" type="button" title="声音">🔊</button>
+  </div>
+  <div class="chalk-tray"></div>
+</header>
+
+<main class="desk">
+  <aside class="pencil-case" id="tools">
+    <div class="case-label">笔袋</div>
+    <div class="pens">
+      <button class="pen" data-tool="pencil" type="button" title="铅笔"><i style="--b:#f2c230;--c:#5a5b60"></i><span>铅笔</span></button>
+      <button class="pen active" data-tool="black" type="button" title="黑笔"><i style="--b:#2b2b30;--c:#1d1f24"></i><span>黑笔</span></button>
+      <button class="pen" data-tool="blue" type="button" title="蓝笔"><i style="--b:#2c5fd6;--c:#1f4fbf"></i><span>蓝笔</span></button>
+      <button class="pen" data-tool="red" type="button" title="红笔"><i style="--b:#d63a3a;--c:#d22f2f"></i><span>红笔</span></button>
+      <button class="pen marker" data-tool="marker" type="button" title="荧光笔"><i style="--b:#ffe14d;--c:#ffd400"></i><span>荧光笔</span></button>
+      <button class="pen eraser" data-tool="eraser" type="button" title="橡皮"><i></i><span>橡皮</span></button>
+    </div>
+    <div class="sizes" role="group" aria-label="粗细">
+      <button class="size" data-size="0" type="button" title="细"><b style="--s:4px"></b></button>
+      <button class="size active" data-size="1" type="button" title="中"><b style="--s:8px"></b></button>
+      <button class="size" data-size="2" type="button" title="粗"><b style="--s:13px"></b></button>
+    </div>
+    <div class="case-actions">
+      <button class="tool-btn" id="undoBtn" type="button" title="Ctrl+Z">↶ 撤销</button>
+      <button class="tool-btn" id="clearBtn" type="button">撕掉重写</button>
+    </div>
+  </aside>
+
+  <section class="paper-zone">
+    <div class="paper-stack">
+      <div class="paper paper-face" id="paper">
+        <canvas id="pad"></canvas>
+        <canvas id="live"></canvas>
+        <div class="paper-hint" id="paperHint">在这里偷偷写点什么吧…</div>
+        <div class="eraser-ring" id="eraserRing"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="ghost-btn" id="saveBtn" type="button">保存这张</button>
+      <button class="throw-btn" id="throwBtn" type="button">
+        <span class="throw-main">折好，丢过去！</span>
+        <span class="throw-sub" id="throwTo">先等同学进教室</span>
+      </button>
+    </div>
+  </section>
+
+  <aside class="inbox" id="inbox">
+    <div class="inbox-label">桌角 · 收到的纸条</div>
+    <div class="inbox-pile" id="inboxPile"></div>
+    <p class="inbox-empty" id="inboxEmpty">还没有人丢纸条给你<br><small>（老师在看黑板，快写一张吧）</small></p>
+  </aside>
+</main>
+
+<div class="fold-layer" id="foldLayer"></div>
+
+<div class="viewer hidden" id="viewer">
+  <div class="viewer-stage" id="viewerStage"></div>
+  <div class="viewer-bar hidden" id="viewerBar">
+    <div class="viewer-meta" id="viewerMeta"></div>
+    <div class="viewer-btns">
+      <button class="ghost-btn light" id="vSave" type="button">保存到电脑</button>
+      <button class="ghost-btn light" id="vReply" type="button">回一张</button>
+      <button class="ghost-btn light primary" id="vClose" type="button">收好</button>
+    </div>
+  </div>
+</div>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>我的抽屉</h2>
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="关上抽屉">×</button>
+  </div>
+  <div class="drawer-tabs" id="drawerTabs">
+    <button class="active" data-f="all" type="button">全部</button>
+    <button data-f="in" type="button">收到的</button>
+    <button data-f="out" type="button">送出的</button>
+    <button data-f="draft" type="button">草稿</button>
+  </div>
+  <div class="drawer-list" id="drawerList"></div>
+  <p class="drawer-tip">纸条只存在这台电脑的浏览器里。</p>
+</aside>
+<div class="drawer-mask" id="drawerMask"></div>
+
+<div class="lobby" id="lobby">
+  <form class="lobby-card paper-face" id="lobbyForm" autocomplete="off">
+    <div class="tape"></div>
+    <h1>传纸条</h1>
+    <p class="lobby-sub">上课偷偷传纸条，现在可以隔着网线传了。</p>
+    <label>你的名字
+      <input id="nameIn" maxlength="12" required placeholder="比如：后排的小王">
+    </label>
+    <label>教室号 <small>（和同学填一样的就能坐一起）</small>
+      <span class="row">
+        <input id="roomIn" maxlength="20" required>
+        <button type="button" class="ghost-btn" id="rollRoom">换一个</button>
+      </span>
+    </label>
+    <button class="throw-btn" type="submit"><span class="throw-main">进教室 →</span></button>
+    <ol class="how">
+      <li>用鼠标在纸上写写画画</li>
+      <li>点「折好，丢过去」，纸条会折起来飞给同学</li>
+      <li>收到的纸条点一下就能拆开，还能存进抽屉</li>
+    </ol>
+  </form>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
